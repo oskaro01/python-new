@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>UAE Ecommerce Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="model.js" defer></script>
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <main>
+        <h1>UAE ecommerce <span> / estimated financial model</span></h1>
+        <section class="summary" aria-label="Financial summary" aria-live="polite">
+            <div><h2>Contribution per order</h2><strong id="contribution" class="primary"></strong><p>AED, after advertising</p></div>
+            <div><h2>Monthly operating result</h2><strong id="monthly" class="primary"></strong><p>AED, before tax reserve</p></div>
+            <div><h2>Break-even paid advertising / order</h2><strong id="break-even"></strong></div>
+            <div><h2>Order contribution margin</h2><strong id="margin"></strong></div>
+            <div><h2>Monthly illustrative tax reserve</h2><strong id="tax-reserve"></strong></div>
+            <div><h2>Monthly result after tax reserve</h2><strong id="after-tax"></strong></div>
+        </section>
+        <section id="cost-visual" class="cost-visual" aria-labelledby="visual-title" hidden>
+            <h2 id="visual-title" class="section-title">Where each order goes</h2>
+            <div class="visual-metrics">
+                <div><span>Revenue deductions</span><strong id="visual-deductions"></strong></div>
+                <div><span>Expenses + tax reserve</span><strong id="visual-expenses"></strong></div>
+                <div><span>Gain / loss after reserve</span><strong id="visual-result"></strong></div>
+            </div>
+            <div class="bar-caption"><span id="visual-checkout"></span><span id="visual-coverage"></span></div>
+            <div class="cost-track">
+                <div id="cost-bar" role="img" aria-label="Per-order cost allocation"></div>
+                <span id="checkout-marker" aria-hidden="true"></span>
+            </div>
+            <p id="visual-balance"></p>
+            <ul id="cost-legend" aria-label="Allocation amounts in AED per dispatched order"></ul>
+        </section>
+        <section class="expenses" aria-labelledby="expenses-title">
+            <h2 id="expenses-title" class="section-title">Adjust your expenses</h2>
+            <label class="sr-only" for="expense-group">Expense group</label>
+            <select id="expense-group">
+                <option value="a">A - Selling price and landed product costs</option>
+                <option value="b">B - Delivery and fulfilment</option>
+                <option value="c">C - Marketing and customer acquisition</option>
+                <option value="d">D - Payments and transaction expenses</option>
+                <option value="e">E - Returns, failures and warranty</option>
+                <option value="f">F - Fixed business expenses</option>
+                <option value="g">G - Optional illustrative tax reserve</option>
+            </select>
+            <div id="controls"></div>
+            <p id="validation" role="alert" hidden></p>
+            <p id="notice" role="status" hidden></p>
+            <details class="assumptions">
+                <summary>Cost basis and assumptions</summary>
+                <p>Per-piece landed items are added together. Marketing allowances are per dispatched order. Annual fixed expenses are divided by 12. Enter only costs not already included elsewhere.</p>
+                <p>Card share is the remainder after COD and BNPL. Card/BNPL fees use original checkout amounts; COD handling applies per COD dispatch. Platform fees are an effective blended rate across all dispatches.</p>
+                <p>Refunds, other failures, COD refusals and chargebacks are disjoint revenue-loss outcomes. Do not include COD refusals again in other failures. Inventory recovery already accounts for damaged or unsellable returns.</p>
+                <p>The fulfilment minimum covers delivery, picking, packing, cartons and surcharges, not storage. Confirm eligibility and fees against your own provider contract.</p>
+                <p>Tax reserve = positive monthly operating result multiplied by your assumed effective rate. Zero disables it. This is not statutory taxable-profit or UAE/GCC tax calculation.</p>
+            </details>
+        </section>
+        <section id="understanding-section" class="breakdown">
+            <details id="understanding" class="learning">
+                <summary>Understand the numbers</summary>
+                <p id="money-story"></p>
+                <dl id="profit-stages" aria-label="Profit stages per dispatched order"></dl>
+                <p id="monthly-story"></p>
+                <h2 class="section-title">Advertising sensitivity</h2>
+                <p id="advertising-threshold"></p>
+                <div class="sensitivity-scroll" role="region" aria-label="Advertising sensitivity table" tabindex="0">
+                    <table class="sensitivity-table">
+                        <caption>AED estimates at the current monthly order volume</caption>
+                        <thead><tr><th scope="col">Combined paid ads / order</th><th scope="col">Contribution / order</th><th scope="col">Monthly result after reserve</th></tr></thead>
+                        <tbody id="advertising-rows"></tbody>
+                    </table>
+                </div>
+                <p class="learning-note">Only paid advertising changes here. Creators, samples, commissions, agency and creative costs remain included. Zero paid ads does not mean free customer acquisition. Figures are rounded; the break-even row uses the unrounded estimate.</p>
+                <p class="learning-note">These are expected economic results, not cash available in the bank. Inventory purchases, payment settlements, refundable taxes and payment timing can change cash flow.</p>
+            </details>
+        </section>
+        <section class="breakdown" aria-labelledby="rollups-title">
+            <h2 id="rollups-title" class="section-title">Itemized cost totals</h2>
+            <dl id="rollups"></dl>
+            <details class="assumptions">
+                <summary>Monthly fixed-expense breakdown</summary>
+                <dl id="fixed-costs"></dl>
+            </details>
+        </section>
+        <section class="breakdown" aria-labelledby="breakdown-title">
+            <h2 id="breakdown-title" class="section-title">Complete per-order breakdown</h2>
+            <dl id="revenue"></dl>
+            <dl id="costs"></dl>
+            <dl id="totals"></dl>
+        </section>
+        <footer>
+            <div class="actions">
+                <button id="reset" type="button">Reset base case</button>
+                <button id="improved" type="button">Improved scenario</button>
+            </div>
+            <p>All figures are AED. Estimates, not verified provider quotes or tax calculations. The AED 500 monthly overhead is illustrative. Zero means no allowance entered, not a verified zero cost.</p>
+        </footer>
+    </main>
+</body>
+</html>
