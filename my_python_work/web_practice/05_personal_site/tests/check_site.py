@@ -2,6 +2,7 @@
 
 from html.parser import HTMLParser
 from pathlib import Path
+import re
 from urllib.parse import unquote, urlsplit
 
 
@@ -15,6 +16,8 @@ class Page(HTMLParser):
         self.links = []
         self.headings = 0
         self.has_description = False
+        self.section_ids = []
+        self.inputs = {}
         self.feed(text)
 
     def handle_starttag(self, tag, attrs):
@@ -24,6 +27,8 @@ class Page(HTMLParser):
             self.ids.add(attrs["id"])
         if tag == "h1":
             self.headings += 1
+        if tag == "section":
+            self.section_ids.append(attrs.get("id"))
         if tag == "meta" and attrs.get("name") == "description":
             self.has_description = bool(attrs.get("content"))
         for key in ("src", "href"):
@@ -32,15 +37,26 @@ class Page(HTMLParser):
         if tag == "a" and attrs.get("target") == "_blank":
             assert "noopener" in attrs.get("rel", "").split(), "External tab needs noopener"
         if tag == "form":
-            assert attrs.get("method") == "post" and attrs.get("action") == "mailto:sabit@ecommerized.com", "Composer must not submit to a website backend"
+            assert attrs.get("method") == "post", "Contact form needs POST"
+            assert "action" not in attrs, "JavaScript must validate the endpoint before assigning the action"
+            endpoint = attrs.get("data-endpoint", "")
+            assert not endpoint or re.fullmatch(r"https://formspree\.io/f/[a-zA-Z0-9]+", endpoint), "Unexpected form endpoint"
         if tag == "input":
             assert attrs.get("type") != "password", "Communication site must not request passwords"
+            self.inputs[attrs.get("name")] = attrs
+        if tag == "button" and attrs.get("id") == "send-button":
+            assert "disabled" in attrs, "Send must stay disabled until configured"
 
 
 def main():
     pages = {file: Page(file.read_text(encoding="utf-8")) for file in ROOT.glob("*.html")}
     assert len(pages) == 2
     assert "work" not in pages[ROOT / "index.html"].ids
+    home = pages[ROOT / "index.html"]
+    assert home.section_ids == ["about", "contact"], "About must precede contact on narrow screens"
+    assert home.inputs["email"]["type"] == "email"
+    assert home.inputs["_gotcha"]["tabindex"] == "-1"
+    assert home.inputs["subject"]["value"] == "Website enquiry - Sabit Al Hasan"
     for file, page in pages.items():
         assert page.headings == 1 and page.has_description, f"Missing page metadata: {file.name}"
         for link in page.links:

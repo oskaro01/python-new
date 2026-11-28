@@ -9,7 +9,8 @@ and a privacy page. There is no portfolio/Selected Work section.
 
 Open [index.html](index.html). No installation, Python server, database, API
 key or mailbox password is required. HTML, CSS, JavaScript and the portrait
-are local assets. No CDN, analytics, embedded social widgets or form service.
+are local assets. No CDN, analytics or embedded social widgets. Direct form
+submission uses Formspree after the one-time setup below; it needs internet access.
 
 The portrait was extracted from the supplied/current CV PDF, not generated.
 Bio and social links are grounded in that CV; phone number, personal Gmail,
@@ -20,40 +21,66 @@ Confirm continued employer permission before using it as a long-term public addr
 ## Communication UI
 
 The supplied dark account-form screenshot is a visual reference only: near-black
-background, compact rounded navigation, narrow centered content, dark inputs and
+background, compact rounded navigation, dark inputs and
 a light primary button. No sign-up, passwords, movie navigation or accounts were
-copied from it. Contact is the first screen; the existing About paragraphs remain.
+copied from it. About and the portrait are on the left, with contact on the right.
+On phones they stack: About first, then contact. The About paragraphs are unchanged.
 
-The enquiry composer asks for a name, reply email, topic and short message. Its
-button is **Open email draft**, not Send: it creates a `mailto:` draft in the
-visitor's configured mail app. The visitor still sends it there. JavaScript
-handles validation and URL encoding; no website server receives the fields.
-Topics preserve the `Website enquiry - Sabit Al Hasan` subject prefix for inbox
-rules. Fields stay in place after preparing a draft or reporting an error.
+The form asks for a name, reply email, topic and message (up to 1,200 characters).
+**Send message** submits directly to Formspree using an ordinary HTTPS POST.
+Formspree handles its confirmation, errors and any CAPTCHA on its own page.
+The form does not open a draft or require a visitor account/Gmail connection.
+The separate email-address link is still a manual-email fallback.
 
-Messages are limited to 1,200 characters, with an additional 8,000-character
-encoded-URI limit. Actual mail-client limits vary; these checks do not guarantee
-every client supports every draft. The plain email link remains available.
-If JavaScript is unavailable, the composer button stays disabled and the direct
-email address still works. A mail app/protocol handler must be configured.
+## Activate Direct Sending
+
+Sending is **not active yet**: no real Formspree endpoint has been supplied.
+Until it is configured, Send stays disabled and the page explains that online
+contact is unavailable. No message is sent and no success is claimed.
+
+1. Create an account at [Formspree](https://formspree.io/), then create a form.
+2. Verify `sabit@ecommerized.com` and select it as the receiving/target email.
+   Verification happens in that inbox; never share mailbox passwords here.
+3. Under your form's **Integration** tab, copy its public endpoint:
+   `https://formspree.io/f/YOUR_FORM_ID` (replace with the actual ID).
+4. In `index.html`, replace `data-endpoint=""` on `contact-form` with that URL.
+   This is a public form address, not a secret API key. No environment variable
+   or sending-domain DNS change is needed for this integration.
+5. Keep Formspree's spam protection enabled. The form also submits a hidden
+   `_gotcha` honeypot. This is not a substitute for provider-side abuse controls;
+   client-side length/validation checks alone cannot stop bots.
+6. Push the change and redeploy the existing Render Static Site. Submit one real
+   test from the deployed website, check both Formspree and Roundcube (including
+   spam), then press Reply and confirm the reply reaches the visitor's address.
+
+The `email` field sets Reply-To; it does not log into the visitor's mailbox or
+verify their identity. Replies happen in Roundcube, not inside this website.
+The hidden `subject` field sets `Website enquiry - Sabit Al Hasan` for inbox rules.
+Formspree acceptance is not proof of inbox delivery or that a message was read.
+Submissions also live in the Formspree account; review its retention settings,
+plan limits and privacy policy. File attachments are not part of this change.
+
+Sources: [HTML form setup](https://help.formspree.io/articles/building-your-form/building-an-html-form),
+[Reply-To](https://help.formspree.io/articles/building-your-form/email-reply-to-address),
+[honeypot](https://help.formspree.io/articles/building-your-form/honeypot-spam-filtering),
+[subject line](https://help.formspree.io/articles/building-your-form/email-subject-line).
 
 ## What Works Now
 
-- Responsive dark contact-first layout, About information and anchor navigation.
-- Local email draft composer, direct email and LinkedIn contact options.
-- The email link requests a draft with a website-enquiry subject. The visitor
-  must send it through their own email app; no message is sent by this site.
+- Responsive dark About-left/contact-right layout and anchor navigation.
+- Direct-submit form integration, gated until a real Formspree endpoint is added.
+- Manual email and LinkedIn links remain separate alternatives.
 - Copy email displays success only after the clipboard write completes; a
   denied/unavailable clipboard reports an error. The visible address remains usable.
-- Contact feedback uses an accessible live status region. It does not pretend
-  that opening an email app means a message was delivered.
+- Contact validation/configuration feedback uses an accessible live status region.
+- Formspree handles confirmation after submission; no fake local success message.
 - A privacy page explains the employer-provided mailbox and external services.
 
 ## Notifications: Roundcube Webmail
 
 The owner reads the business mailbox in **Roundcube Webmail 1.6.20**.
-Alert configuration and a real delivery test are still pending. A `mailto:`
-website cannot observe inbox arrivals; configuring this site does not configure
+Alert configuration and a real delivery test are still pending. This static
+website cannot observe inbox arrivals; configuring the form does not configure
 Roundcube or the employer's mail server.
 
 Roundcube's bundled `newmail_notifier` plugin supports basic browser alerts,
@@ -90,9 +117,9 @@ in JavaScript. No inbox connection or new-mail alerts have been configured yet.
 No notification permissions or service-worker push subscriptions are requested.
 Forwarding company mail to a personal inbox requires employer permission.
 
-## Deploy to Render Later
+## Render Deployment
 
-Create a **Static Site** from this repository, separate from existing services:
+Keep the existing **Static Site**. Its settings remain:
 
 | Setting | Value |
 | --- | --- |
@@ -103,21 +130,21 @@ Create a **Static Site** from this repository, separate from existing services:
 | Environment variables | None |
 
 Render assigns an `onrender.com` address. Copy the actual URL after deployment;
-no particular service name or URL has been reserved. A custom domain is a later,
-separate decision. Nothing has been published or email-account-connected by
-creating these source files. Keep using the existing business mailbox as-is.
+no particular service name or URL is hard-coded here. A custom domain is a later,
+separate decision. The owner reports deployment is complete; these source edits
+still need pushing/redeployment. Keep using the existing business mailbox as-is.
 
 ## Code Map and Checks
 
 | File | Responsibility |
 | --- | --- |
-| `index.html` | Public facts, navigation, local draft composer and contact links |
+| `index.html` | Public facts, direct-submit form, public endpoint setting and contact links |
 | `styles.css` | Responsive layout and shared page styling |
-| `app.js` | Validated mailto draft construction, copy email and truthful feedback |
+| `app.js` | Endpoint/field checks, native POST setup, copy email and error feedback |
 | `privacy.html` | Privacy and business-mailbox disclosures |
 | `assets/profile.png` | Portrait from the CV |
 | `tests/check_site.py` | Offline checks for IDs, anchors and local assets |
-| `tests/contact.test.cjs` | Draft recipient/encoding, validation and length-limit checks |
+| `tests/contact.test.cjs` | Endpoint restrictions, field validation and length-limit checks |
 
 From the repository root:
 
@@ -129,18 +156,20 @@ node --test my_python_work/web_practice/05_personal_site/tests/contact.test.cjs
 
 These checks do not launch a browser/server or send messages. Review content
 and mobile/desktop appearance before publishing. Changing the email address
-means updating the visible address, `mailto:` links and form action in `index.html`,
+means updating the visible address and `mailto:` links in `index.html`,
 the approved-recipient check in `tests/check_site.py`, the test fixture in
 `tests/contact.test.cjs`, and the contact reference in this README.
-No hidden destination is configured.
+Also change and verify the receiving email in Formspree: its dashboard controls
+the notification destination, not the visible address or form subject.
+The real endpoint, CAPTCHA, mailbox delivery and reply flow need a live test.
 
 ## Mini Project Path
 
-1. **Profile and direct contact:** implemented in this version.
+1. **Profile and direct contact:** responsive layout and Formspree integration
+   implemented; endpoint verification and real delivery test still pending.
 2. **Real inbox notifications:** Roundcube 1.6.20 confirmed; plugin availability,
    browser/OS permissions, and actual alert test still pending.
-3. **Render deployment:** pending owner content review and deployment.
-4. **Optional server-sent contact form:** later, only with an authorized sending domain,
-   server-side credentials, abuse protection and clear delivery/error handling.
+3. **Render deployment:** owner reports the site is live; redeploy these changes.
+4. **Optional attachments:** later, after choosing upload limits, access and retention.
 
-Suggested commit: `Add personal profile and contact website mini project`.
+Suggested commit: `Add direct contact form and split personal profile layout`.
