@@ -68,6 +68,7 @@ We learned web foundations first; now the Django lessons build on them:
 54. `03_mini_checkout_lab/43_tests_security_deployment/README.md`
 55. `03_mini_checkout_lab/44_postgres_resend_deployment/README.md`
 56. `04_chat_lab/README.md`
+57. `05_personal_site/README.md` - standalone personal profile and direct-contact mini project.
 
 ## Django Run Helper
 
