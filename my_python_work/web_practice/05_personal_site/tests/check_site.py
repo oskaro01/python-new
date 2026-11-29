@@ -3,6 +3,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
 import re
+from xml.etree import ElementTree
 from urllib.parse import unquote, urlsplit
 
 
@@ -18,6 +19,7 @@ class Page(HTMLParser):
         self.has_description = False
         self.section_ids = []
         self.inputs = {}
+        self.has_header = False
         self.feed(text)
 
     def handle_starttag(self, tag, attrs):
@@ -27,6 +29,8 @@ class Page(HTMLParser):
             self.ids.add(attrs["id"])
         if tag == "h1":
             self.headings += 1
+        if tag == "header":
+            self.has_header = True
         if tag == "section":
             self.section_ids.append(attrs.get("id"))
         if tag == "meta" and attrs.get("name") == "description":
@@ -40,12 +44,14 @@ class Page(HTMLParser):
             assert attrs.get("method") == "post", "Contact form needs POST"
             assert "action" not in attrs, "JavaScript must validate the endpoint before assigning the action"
             endpoint = attrs.get("data-endpoint", "")
-            assert not endpoint or re.fullmatch(r"https://formspree\.io/f/[a-zA-Z0-9]+", endpoint), "Unexpected form endpoint"
+            assert re.fullmatch(r"https://formspree\.io/f/[a-zA-Z0-9]+", endpoint), "Contact needs a configured HTTPS Formspree endpoint"
         if tag == "input":
             assert attrs.get("type") != "password", "Communication site must not request passwords"
             self.inputs[attrs.get("name")] = attrs
         if tag == "button" and attrs.get("id") == "send-button":
-            assert "disabled" in attrs, "Send must stay disabled until configured"
+            assert "disabled" in attrs, "Send must stay disabled until the submit handler is attached"
+        if attrs.get("id") == "contact-status":
+            assert "hidden" in attrs, "No startup configuration banner"
 
 
 def main():
@@ -59,6 +65,7 @@ def main():
     assert home.inputs["subject"]["value"] == "Website enquiry - Sabit Al Hasan"
     for file, page in pages.items():
         assert page.headings == 1 and page.has_description, f"Missing page metadata: {file.name}"
+        assert not page.has_header, "Header bar was removed from this design"
         for link in page.links:
             url = urlsplit(link)
             if url.scheme:
@@ -72,6 +79,9 @@ def main():
             if url.fragment:
                 assert target in pages and url.fragment in pages[target].ids, f"Broken anchor: {link}"
     assert (ROOT / "assets/profile.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+    assert (ROOT / "assets/BebasNeue-Regular.ttf").read_bytes().startswith(b"\x00\x01\x00\x00")
+    for icon in (ROOT / "assets").glob("*.svg"):
+        assert ElementTree.parse(icon).getroot().tag == "{http://www.w3.org/2000/svg}svg"
     print("PASS: page metadata, unique IDs, local assets, anchors, external links and approved email")
 
 

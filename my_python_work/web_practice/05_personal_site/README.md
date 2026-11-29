@@ -20,30 +20,43 @@ Confirm continued employer permission before using it as a long-term public addr
 
 ## Communication UI
 
-The supplied dark account-form screenshot is a visual reference only: near-black
-background, compact rounded navigation, dark inputs and
-a light primary button. No sign-up, passwords, movie navigation or accounts were
-copied from it. About and the portrait are on the left, with contact on the right.
-On phones they stack: About first, then contact. The About paragraphs are unchanged.
+The latest reference uses a charcoal background, condensed uppercase headings,
+coral outlines/icons and a vertical divider. There is no header/navigation bar.
+About and the portrait are on the left, with contact on the right. On phones
+they stack: About first, then contact. The About paragraphs are unchanged;
+the reference's fictional person, location and social links are not copied.
+Only Sabit's established LinkedIn and GitHub profiles are linked.
 
-The form asks for a name, reply email, topic and message (up to 1,200 characters).
+Bebas Neue and Lucide 0.468.0 icons are bundled in `assets/`, with their licenses.
+They need no runtime CDN connection. The icon images also work when opening
+`index.html` directly. The font uses the SIL Open Font License; Lucide uses
+the included ISC license (with its inherited Feather license notice).
+
+The form asks only for a name, reply email and message (up to 1,200 characters).
 **Send message** submits directly to Formspree using an ordinary HTTPS POST.
 Formspree handles its confirmation, errors and any CAPTCHA on its own page.
 The form does not open a draft or require a visitor account/Gmail connection.
 The separate email-address link is still a manual-email fallback.
 
-## Activate Direct Sending
+## Direct Sending
 
-Sending is **not active yet**: no real Formspree endpoint has been supplied.
-Until it is configured, Send stays disabled and the page explains that online
-contact is unavailable. No message is sent and no success is claimed.
+The owner-provided public endpoint is configured:
+`https://formspree.io/f/xljbkvvq`. Send submits to that form, not an email draft.
+Confirm its receiving email is verified and set to `sabit@ecommerized.com` in
+Formspree; inbox delivery and replying still need a real test after deployment.
+There is no automatic red setup warning. Send becomes interactive after its
+JavaScript handler is attached. Clicking it validates the fields; without an
+endpoint, the handler prevents submission and shows a neutral explanation that
+the message was not sent, with the email fallback. This UI fix does not supply
+a missing delivery service. Without JavaScript, Send remains disabled safely.
 
-1. Create an account at [Formspree](https://formspree.io/), then create a form.
+1. Open your form in [Formspree](https://formspree.io/).
 2. Verify `sabit@ecommerized.com` and select it as the receiving/target email.
    Verification happens in that inbox; never share mailbox passwords here.
 3. Under your form's **Integration** tab, copy its public endpoint:
    `https://formspree.io/f/YOUR_FORM_ID` (replace with the actual ID).
-4. In `index.html`, replace `data-endpoint=""` on `contact-form` with that URL.
+4. `index.html` already has the supplied URL in `data-endpoint` on `contact-form`.
+   Update that attribute only if changing to a different form.
    This is a public form address, not a secret API key. No environment variable
    or sending-domain DNS change is needed for this integration.
 5. Keep Formspree's spam protection enabled. The form also submits a hidden
@@ -58,7 +71,11 @@ verify their identity. Replies happen in Roundcube, not inside this website.
 The hidden `subject` field sets `Website enquiry - Sabit Al Hasan` for inbox rules.
 Formspree acceptance is not proof of inbox delivery or that a message was read.
 Submissions also live in the Formspree account; review its retention settings,
-plan limits and privacy policy. File attachments are not part of this change.
+plan limits and privacy policy. The reference's attachment box is not enabled:
+Formspree file uploads require a paid plan. No non-working upload control or
+paid subscription has been added. See [file upload requirements](https://help.formspree.io/articles/building-your-form/file-uploads).
+
+The owner chose to keep Formspree. No FormSubmit integration is enabled.
 
 Sources: [HTML form setup](https://help.formspree.io/articles/building-your-form/building-an-html-form),
 [Reply-To](https://help.formspree.io/articles/building-your-form/email-reply-to-address),
@@ -67,8 +84,9 @@ Sources: [HTML form setup](https://help.formspree.io/articles/building-your-form
 
 ## What Works Now
 
-- Responsive dark About-left/contact-right layout and anchor navigation.
-- Direct-submit form integration, gated until a real Formspree endpoint is added.
+- Reference-style charcoal/coral About-left/contact-right layout, with no header bar.
+- Direct-submit form connected to the owner-provided Formspree endpoint.
+- Interactive Send with native field validation and no startup warning or fake success.
 - Manual email and LinkedIn links remain separate alternatives.
 - Copy email displays success only after the clipboard write completes; a
   denied/unavailable clipboard reports an error. The visible address remains usable.
@@ -143,8 +161,9 @@ still need pushing/redeployment. Keep using the existing business mailbox as-is.
 | `app.js` | Endpoint/field checks, native POST setup, copy email and error feedback |
 | `privacy.html` | Privacy and business-mailbox disclosures |
 | `assets/profile.png` | Portrait from the CV |
+| `assets/*.svg`, `assets/BebasNeue-Regular.ttf` | Locally served Lucide icons and condensed display font |
 | `tests/check_site.py` | Offline checks for IDs, anchors and local assets |
-| `tests/contact.test.cjs` | Endpoint restrictions, field validation and length-limit checks |
+| `tests/contact.test.cjs` | Endpoint/field checks and simulated submit-handler tests without network access |
 
 From the repository root:
 
@@ -157,6 +176,7 @@ node --test my_python_work/web_practice/05_personal_site/tests/contact.test.cjs
 These checks do not launch a browser/server or send messages. Review content
 and mobile/desktop appearance before publishing. Changing the email address
 means updating the visible address and `mailto:` links in `index.html`,
+the email fallback text in `app.js`,
 the approved-recipient check in `tests/check_site.py`, the test fixture in
 `tests/contact.test.cjs`, and the contact reference in this README.
 Also change and verify the receiving email in Formspree: its dashboard controls
@@ -165,11 +185,12 @@ The real endpoint, CAPTCHA, mailbox delivery and reply flow need a live test.
 
 ## Mini Project Path
 
-1. **Profile and direct contact:** responsive layout and Formspree integration
-   implemented; endpoint verification and real delivery test still pending.
+1. **Profile and direct contact:** reference-style layout and supplied Formspree
+   endpoint connected; receiving-mailbox verification and real delivery test
+   still need owner confirmation.
 2. **Real inbox notifications:** Roundcube 1.6.20 confirmed; plugin availability,
    browser/OS permissions, and actual alert test still pending.
 3. **Render deployment:** owner reports the site is live; redeploy these changes.
 4. **Optional attachments:** later, after choosing upload limits, access and retention.
 
-Suggested commit: `Add direct contact form and split personal profile layout`.
+Suggested commit: `Match contact reference theme and repair Send interaction`.

@@ -1,7 +1,7 @@
 (function () {
     "use strict";
     function getFormEndpoint(value) {
-        const unavailable = "Online contact is not available yet. Please use the email address below.";
+        const unavailable = "Your message has not been sent. Please email sabit@ecommerized.com while online sending is being connected.";
         if (!/^https:\/\/formspree\.io\/f\/[a-z0-9]+$/i.test(value || "")) {
             throw new Error(unavailable);
         }
@@ -12,9 +12,8 @@
         const name = String(values.name || "").trim();
         const email = String(values.email || "").trim();
         const message = String(values.message || "").trim();
-        const topics = ["General enquiry", "Supplier enquiry", "Product research", "Professional conversation"];
-        if (!name || !message || !/^[^\s@]+@[^\s@]+$/.test(email) || !topics.includes(values.topic)) {
-            throw new Error("Please complete your name, email, topic and message.");
+        if (!name || !message || !/^[^\s@]+@[^\s@]+$/.test(email)) {
+            throw new Error("Please complete your name, email and message.");
         }
         if (name.length > 80 || email.length > 254 || message.length > 1200) throw new Error("The enquiry is too long.");
     }
@@ -26,29 +25,26 @@
     if (!emailLink || !copyButton || !status) return;
 
     function report(message, error = false) {
+        status.hidden = false;
         status.textContent = message;
         status.dataset.state = error ? "error" : "success";
     }
     const form = document.getElementById("contact-form");
     const sendButton = document.getElementById("send-button");
     if (form && sendButton) {
-        // Keep submission disabled until a real public endpoint is configured.
-        try {
-            form.action = getFormEndpoint(form.dataset.endpoint);
-            sendButton.disabled = false;
-        } catch (error) { report(error.message, true); }
-
         form.addEventListener("submit", (event) => {
             try {
-                form.action = getFormEndpoint(form.dataset.endpoint);
                 validateEnquiry(Object.fromEntries(new FormData(form)));
-                if (!form.reportValidity()) event.preventDefault();
+                if (!form.reportValidity()) { event.preventDefault(); return; }
+                form.action = getFormEndpoint(form.dataset.endpoint);
                 // Native POST lets Formspree handle CAPTCHA, errors and confirmation.
             } catch (error) {
                 event.preventDefault();
                 report(error.message, true);
             }
         });
+        // Enable only after the handler can prevent an unconfigured POST.
+        sendButton.disabled = false;
     }
     copyButton.hidden = false;
     copyButton.addEventListener("click", async () => {
