@@ -20,25 +20,35 @@ Confirm continued employer permission before using it as a long-term public addr
 
 ## Communication UI
 
-The latest reference uses a charcoal background, condensed uppercase headings,
-coral outlines/icons and a vertical divider. There is no header/navigation bar.
-About and the portrait are on the left, with contact on the right. On phones
-they stack: About first, then contact. The About paragraphs are unchanged;
-the reference's fictional person, location and social links are not copied.
+The latest layout follows the reference's composition: an almost-black background,
+a vertically offset two-line personal introduction, three red dash-marked rows and
+a narrow black form with a subtle red-to-silver border. Inputs and Send are plain
+dark gray, not pink/red surfaces. There is no header/navigation bar.
+The portrait stays inside **More about me**, together with the full bio and
+social links. It is 144px on desktop and 120px on smaller screens; clicking it
+opens the original full-size image. The name and role stay outside the dropdown.
+On phones the introduction and form stack. The actual Message field is retained,
+so the form is not a pixel-identical copy of the reference's two-field example.
+The reference's fictional company, promotional claims and trial offers are not copied.
 Only Sabit's established LinkedIn and GitHub profiles are linked.
 
-Bebas Neue and Lucide 0.468.0 icons are bundled in `assets/`, with their licenses.
+The current theme uses system fonts and locally bundled Lucide 0.468.0 icons.
 They need no runtime CDN connection. The icon images also work when opening
-`index.html` directly. The font uses the SIL Open Font License; Lucide uses
-the included ISC license (with its inherited Feather license notice).
+`index.html` directly. Lucide's ISC license is included, with its inherited
+Feather notice. Bebas Neue and its license remain in `assets/` from the earlier
+theme, but the current theme does not load that font.
 
 The form asks only for a name, reply email and message (up to 1,200 characters).
-**Send message** submits directly to Formspree using an ordinary HTTPS POST.
+**Send** submits directly to Formspree using an ordinary HTTPS POST.
 Formspree handles its confirmation, errors and any CAPTCHA on its own page.
 The form does not open a draft or require a visitor account/Gmail connection.
 The separate email-address link is still a manual-email fallback.
 
 ## Direct Sending
+
+Formspree's free plan currently allows **50 submissions per month**; it is not
+unlimited. File uploads require a paid plan. Check [current plan limits](https://formspree.io/plans)
+before changing usage or features. No paid subscription was purchased here.
 
 The owner-provided public endpoint is configured:
 `https://formspree.io/f/xljbkvvq`. Send submits to that form, not an email draft.
@@ -84,7 +94,7 @@ Sources: [HTML form setup](https://help.formspree.io/articles/building-your-form
 
 ## What Works Now
 
-- Reference-style charcoal/coral About-left/contact-right layout, with no header bar.
+- Near-black reference-style introduction and narrow form, with no header bar.
 - Direct-submit form connected to the owner-provided Formspree endpoint.
 - Interactive Send with native field validation and no startup warning or fake success.
 - Manual email and LinkedIn links remain separate alternatives.
