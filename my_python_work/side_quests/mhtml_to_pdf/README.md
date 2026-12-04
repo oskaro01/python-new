@@ -34,7 +34,7 @@ The desktop window uses Tkinter, normally included with Python on Windows.
 
 1. Browse for your `.mhtml` or `.mht` file.
 2. Choose the output PDF location.
-3. Leave **Layout** on **Auto**. Recognized saved ChatGPT conversations become
+3. Leave **Layout** on **Auto**. Recognized saved ChatGPT and Microsoft 365 Copilot conversations become
    a readable transcript with normal message spacing and multiple pages.
    **Original webpage** preserves the site's own print layout; **Chat transcript**
    explicitly requires recognizable saved messages.
@@ -71,8 +71,9 @@ Other flags: `--landscape`, `--no-background`, `--timeout 60`, `--delay-ms 500`,
 `--allow-missing-assets`, and `--force` to permit replacing an existing output.
 Use `--help` for all options. No arguments opens the desktop window.
 
-For saved chats, **Auto** detects both message role attributes and newer
-conversation role headings. It removes the sidebar, composer, message action
+For saved chats, **Auto** detects ChatGPT message role attributes and newer
+conversation role headings, plus Microsoft 365 Copilot's saved user-message
+and reply-content wrappers. It removes the sidebar, composer, message action
 buttons, hidden duplicates, and fixed/scrolling app containers from the print
 view. Message order, paragraphs, emphasis, links, code, tables, and saved images
 are retained with readable system fonts. The default transcript uses A4 with
@@ -89,6 +90,12 @@ Use `--layout chat` to require transcript conversion, or `--layout auto` for
 automatic detection. Ordinary documents keep their original print layout in
 Auto mode. A transcript's typography is standardized rather than a visual
 copy of the chat app. Interactive widgets may need the original layout.
+
+Light/dark theme is not the detection rule. An unrecognized chat archive keeps
+its original layout, including any fixed-height or virtualized scroll container
+that can clip printed content. Copilot transcript mode removes those app wrappers
+and prints all recognized saved message content. Other Copilot versions may use
+different markup; unsaved or virtualized-away messages still cannot be recovered.
 
 ## How It Works
 
@@ -157,7 +164,8 @@ page breaks, selectable text, CSS, embedded images, paper overrides, missing
 asset handling, and a long Chromium-generated snapshot after deleting its
 original HTML/assets. Test data and output live in temporary directories.
 Chat regression tests cover fixed-height scrolling layouts, current/older
-role markup, long replies, message order, links, code, tables, embedded images,
+ChatGPT role markup, dark Microsoft 365 Copilot scroll containers, long replies,
+message order, links, code, tables, embedded images,
 and choosing the original layout.
 
 ```powershell

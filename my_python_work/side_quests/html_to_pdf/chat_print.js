@@ -1,8 +1,10 @@
 () => {
     const scope = document.querySelector('main') || document;
-    const selector = '[data-message-author-role], :is(h1,h2,h3,h4,h5,h6)[data-conversation-role]';
+    // Microsoft 365 Copilot saves content wrappers rather than ChatGPT role attributes.
+    const messageSelector = '[data-message-author-role], .fai-UserMessage__message, .fai-CopilotMessage__content';
+    const selector = messageSelector + ', :is(h1,h2,h3,h4,h5,h6)[data-conversation-role]';
     const candidates = [...scope.querySelectorAll(selector)].filter(element => {
-        const ancestor = element.parentElement.closest('[data-message-author-role]');
+        const ancestor = element.parentElement.closest(messageSelector);
         return !ancestor;
     });
     if (!candidates.length) return {layout: 'original', message_count: 0};
@@ -52,9 +54,11 @@
     transcript.appendChild(title);
     let messageCount = 0;
     for (const candidate of candidates) {
+        const copilotRole = candidate.matches('.fai-UserMessage__message') ? 'user'
+            : candidate.matches('.fai-CopilotMessage__content') ? 'assistant' : '';
         const role = candidate.getAttribute('data-message-author-role')
-            || candidate.getAttribute('data-conversation-role');
-        const source = candidate.hasAttribute('data-message-author-role') ? candidate : candidate.parentElement;
+            || candidate.getAttribute('data-conversation-role') || copilotRole;
+        const source = (copilotRole || candidate.hasAttribute('data-message-author-role')) ? candidate : candidate.parentElement;
         const content = copyContent(source);
         if (!content || (!content.textContent.trim() && !content.querySelector('img,svg,math'))) continue;
         const message = document.createElement('article');
@@ -62,7 +66,7 @@
         message.dataset.pdfRole = role;
         const label = document.createElement('div');
         label.className = 'message-role';
-        label.textContent = {user: 'You', assistant: 'ChatGPT', system: 'System', tool: 'Tool'}[role] || role;
+        label.textContent = {user: 'You', assistant: copilotRole ? 'Copilot' : 'ChatGPT', system: 'System', tool: 'Tool'}[role] || role;
         const body = document.createElement('div');
         body.className = 'message-content';
         body.appendChild(content);

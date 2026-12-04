@@ -22,12 +22,12 @@ class ChatLayoutTests(unittest.TestCase):
         self.root = Path(self.temporary.name)
         self.options = PdfOptions(browser=os.environ["MHTML_PDF_BROWSER"], delay_ms=0)
 
-    def archive(self, html, name="chat.mhtml"):
+    def archive(self, html, name="chat.mhtml", location="https://chatgpt.com/c/saved-test"):
         message = EmailMessage()
         message.make_related()
         document = EmailMessage()
         document.set_content(html, subtype="html", charset="utf-8", cte="quoted-printable")
-        document["Content-Location"] = "https://chatgpt.com/c/saved-test"
+        document["Content-Location"] = location
         message.attach(document)
         source = self.root / name
         source.write_bytes(message.as_bytes(policy=policy.SMTP))
@@ -81,6 +81,45 @@ class ChatLayoutTests(unittest.TestCase):
                     self.assertLessEqual(word[2], page.rect.width + 1)
                     self.assertGreaterEqual(word[1], 0)
                     self.assertLessEqual(word[3], page.rect.height + 1)
+
+    def test_microsoft_365_copilot_dark_scroll_container_keeps_last_paragraph(self):
+        paragraphs = "".join(f"<p>Copilot paragraph {number:03d}: Saved content must not be clipped.</p>"
+                             for number in range(90))
+        source = self.archive(f'''<!doctype html><title>Saved Copilot chat</title>
+            <style>html,body{{height:720px;overflow:hidden;background:#111;color:white}}
+            .fui-Virtualizer-Scroll-View-Dynamic__container{{height:480px;overflow:auto}}
+            .fai-CopilotMessage__content{{max-height:420px;overflow:auto}}</style>
+            <aside>Copilot sidebar controls</aside><main>
+            <div class="fui-Virtualizer-Scroll-View-Dynamic__container" data-testid="MessageListContainer">
+                <div data-testid="m365-chat-llm-web-ui-chat-message" data-message-index="0">
+                    <h3>Accessible user label</h3>
+                    <div class="fai-UserMessage__message fai-BebopUserMessage__message" data-testid="chatQuestion">
+                        <p>Saved Copilot question</p>
+                    </div><button>Edit prompt control</button>
+                </div>
+                <div data-testid="m365-chat-llm-web-ui-chat-message" data-message-index="1">
+                    <h3>Accessible Copilot label</h3>
+                    <div class="fai-CopilotMessage__content"><div data-testid="markdown-reply">
+                        {paragraphs}<p>Last saved Copilot paragraph.</p>
+                    </div></div><button>Copy reply control</button>
+                </div>
+            </div><form>Copilot composer controls</form></main>''', name="copilot.mhtml",
+                              location="https://copilot.cloud.microsoft/saved-test")
+        original_bytes = source.read_bytes()
+        result = convert_mhtml(source, options=self.options)
+        self.assertEqual((result.layout, result.message_count), ("chat", 2))
+        self.assertEqual(source.read_bytes(), original_bytes)
+        with self.pdf.open(result.path) as document:
+            self.assertGreaterEqual(len(document), 3)
+            text = "\n".join(page.get_text() for page in document)
+            self.assertIn("Saved Copilot question", text)
+            for number in range(90):
+                self.assertIn(f"Copilot paragraph {number:03d}", text)
+            self.assertIn("Last saved Copilot paragraph.", document[-1].get_text())
+            self.assertIn("Copilot", text)
+            for excluded in ("ChatGPT", "Copilot sidebar controls", "Accessible user label",
+                             "Accessible Copilot label", "Copy reply control", "Copilot composer controls"):
+                self.assertNotIn(excluded, text)
 
     def test_legacy_role_markup_and_original_layout_opt_out(self):
         source = self.archive('''<!doctype html><title>Legacy chat</title><aside>Original sidebar</aside><main>
