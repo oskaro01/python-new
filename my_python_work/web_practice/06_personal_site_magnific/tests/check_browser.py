@@ -33,7 +33,7 @@ def main():
                 assert layout["imageLoaded"] and layout["fontLoaded"], "Missing hero image or font"
                 assert layout["heroBottom"] <= height - 10, "No next-section hint in first viewport"
                 assert not page.locator(".header-contact").count(), "Duplicate header message button remains"
-                assert page.locator(".brand-initials").inner_text() == "$"
+                assert page.locator(".brand-initials").inner_text() == ">"
                 assert page.locator(".brand-name").inner_text() == "SABIT AL HASAN"
                 assert page.locator(".brand").get_attribute("aria-label") == "Sabit Al Hasan home"
                 assert page.locator(".focus-marker").count() == 1, "Arrow must be stationary, not repeated per row"

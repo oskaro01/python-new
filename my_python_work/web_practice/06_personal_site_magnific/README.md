@@ -14,7 +14,7 @@ Open `index.html` directly in Edge. No Python server or npm install is needed.
   details. The portrait and labeled social links remain inside More about me.
 - Flat white contact panel with a contact sidebar, compact form, keyboard
   dismissal and return focus. The form comes first on phones. A black/white
-  circular $ badge beside a full-name capsule in the header, with Get in touch
+  circular `>` badge beside a full-name capsule in the header, with Get in touch
   as the header contact action.
 - The same approved Formspree endpoint, validation, email, and privacy information
   as the original site. Native submission sends to Formspree, not an email draft.

@@ -22,7 +22,7 @@ img { max-width: 100%; }
 .site-header { display: flex; align-items: center; gap: 44px; min-height: 86px; }
 .brand { display: inline-flex; align-items: center; flex-shrink: 0; min-height: 44px; color: #fff; line-height: 1; text-transform: uppercase; white-space: nowrap; }
 .brand-initials, .brand-name { display: inline-flex; align-items: center; justify-content: center; height: 44px; border: 1px solid rgb(255 255 255 / 20%); background: #050b08; transition: background .2s ease; }
-.brand-initials { flex: 0 0 44px; width: 44px; border-radius: 50%; font-size: 17px; font-weight: 600; }
+.brand-initials { flex: 0 0 44px; width: 44px; border-radius: 50%; font-size: 25px; font-weight: 400; }
 .brand-name { padding-inline: 18px; border-radius: 999px; font-size: 14px; font-weight: 800; }
 .brand:hover .brand-initials, .brand:hover .brand-name { background: #18201c; }
 .site-nav { display: flex; align-items: center; gap: 28px; font-size: 14px; font-weight: 650; }
@@ -154,7 +154,7 @@ body:has(.contact-dialog[open]) { overflow: hidden; }
     .hero { min-height: calc(100svh - 70px); }
     .site-header { min-height: 70px; gap: 12px; flex-wrap: wrap; }
     .brand { min-height: 38px; }
-    .brand-initials { flex-basis: 38px; width: 38px; height: 38px; font-size: 15px; }
+    .brand-initials { flex-basis: 38px; width: 38px; height: 38px; font-size: 22px; }
     .brand-name { height: 38px; padding-inline: 14px; font-size: 12px; }
     .menu-toggle { display: inline-grid; margin-left: auto; }
     .site-nav { display: none; width: 100%; padding: 4px 0 18px; gap: 22px; }
