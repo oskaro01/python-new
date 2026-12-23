@@ -13,6 +13,16 @@ else:
     from converter import convert_mhtml_to_html
 
 
+def warning_summary(result):
+    return (
+        "HTML was saved successfully.\n\n"
+        f"{len(result.warnings)} referenced files were not included in the saved MHTML. "
+        "Some fonts, icons or images may look different.\n\n"
+        "Nothing was downloaded from the internet.\n\n"
+        f"Full list: {result.assets / 'missing-resources.txt'}"
+    )
+
+
 def launch():
     import tkinter as tk
     from tkinter import filedialog, messagebox, ttk
@@ -97,9 +107,9 @@ def launch():
             if success:
                 result = value
                 open_button.state(["!disabled"])
-                status.set(f"Saved HTML + {result.resource_count} resources. Warnings: {len(result.warnings)}")
+                status.set(f"Saved HTML + {result.resource_count} resources. Missing files: {len(result.warnings)}")
                 if result.warnings:
-                    messagebox.showwarning("Some resources were not saved", "\n".join(result.warnings[:12]))
+                    messagebox.showwarning("Saved with missing resources", warning_summary(result))
             else:
                 status.set("Conversion failed.")
                 messagebox.showerror("Conversion failed", value)

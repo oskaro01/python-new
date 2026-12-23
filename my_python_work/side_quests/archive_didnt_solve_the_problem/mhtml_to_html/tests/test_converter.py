@@ -11,7 +11,7 @@ from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from mhtml_to_html.app import main
+from mhtml_to_html.app import main, warning_summary
 from mhtml_to_html.converter import convert_mhtml_to_html, css_text, srcset_text
 
 
@@ -188,6 +188,48 @@ class ConversionTests(unittest.TestCase):
         self.assertIn('#clip', text)
         text = srcset_text("data:image/png;base64,abc 1x, picture.png 2x", resolve)
         self.assertEqual(text, "data:image/png;base64,abc 1x, local/asset.png 2x")
+
+    def test_unused_preloads_are_removed_and_missing_sprite_is_counted_once(self):
+        source = self.archive(
+            '<html><head><link rel="modulepreload" href="unused.js">'
+            '<link rel="preload" as="font" href="unused-font.woff2">'
+            '<link rel="preconnect" href="https://unused.invalid">'
+            '<link rel="canonical" href="https://example.invalid/canonical">'
+            '<link rel="stylesheet" href="styles.css"></head><body>'
+            '<svg><use href="icons.svg#first"/><use href="icons.svg#second"/></svg>'
+            '</body></html>',
+            [("styles.css", "text/css", b'@font-face{font-family:Page;src:url(page.woff2)}', None)],
+        )
+        result = convert_mhtml_to_html(source)
+        text = result.path.read_text(encoding="utf-8")
+        self.assertNotIn("unused", text)
+        self.assertIn('rel="canonical"', text)
+        self.assertEqual(len(result.warnings), 2)
+        self.assertIn("Not captured in archive: https://example.invalid/chat/icons.svg", result.warnings)
+        report = (result.assets / "missing-resources.txt").read_text(encoding="utf-8")
+        self.assertIn("page.woff2", report)
+        self.assertNotIn("#first", report)
+        self.assertNotIn("unused.js", report)
+        summary = warning_summary(result)
+        self.assertIn("saved successfully", summary)
+        self.assertIn("2 referenced files", summary)
+        self.assertIn("missing-resources.txt", summary)
+        self.assertNotIn("icons.svg", summary)
+
+    def test_synthetic_cid_stylesheet_uses_webpage_base_for_its_resources(self):
+        source = self.archive('<link rel="stylesheet" href="cid:css-snapshot@mhtml.blink">', [
+            ("cid:css-snapshot@mhtml.blink", "text/css",
+             b'.chart{background:url(diagram.png)} @font-face{font-family:Page;src:url(/fonts/page.woff2)}', None),
+            ("https://example.invalid/chat/diagram.png", "image/png", b"diagram bytes", None),
+            ("https://example.invalid/fonts/page.woff2", "font/woff2", b"font bytes", None),
+        ])
+        result = convert_mhtml_to_html(source)
+        self.assertFalse(result.warnings)
+        self.assertFalse((result.assets / "missing-resources.txt").exists())
+        text = next(result.assets.glob("*.css")).read_text(encoding="utf-8")
+        self.assertNotIn("about:blank", text)
+        self.assertIn("resource-0002.png", text)
+        self.assertIn("resource-0003.woff2", text)
 
     def test_cli_validation_and_success(self):
         stderr = StringIO()

@@ -124,6 +124,12 @@ class SavedHtml(HTMLParser):
         if self.in_script or tag == "base":
             return
         values = dict(attrs)
+        if tag == "link":
+            relations = (values.get("rel") or "").lower().split()
+            if "stylesheet" not in relations and set(relations) & {
+                "preload", "modulepreload", "prefetch", "preconnect", "dns-prefetch", "prerender"
+            }:
+                return
         if tag == "meta" and ("charset" in values or (values.get("http-equiv") or "").lower() in {
             "content-type", "content-security-policy", "refresh"
         }):
@@ -138,7 +144,10 @@ class SavedHtml(HTMLParser):
                 elif name in {"srcset", "imagesrcset"}:
                     value = srcset_text(value, self.resolve)
                 elif name in {"src", "poster", "background", "data", "href", "xlink:href"}:
-                    value = self.resolve(value, resource=not (tag == "a" and name == "href"))
+                    resource = not (tag == "a" and name == "href")
+                    if tag == "link" and name == "href":
+                        resource = bool(set((values.get("rel") or "").lower().split()) & {"stylesheet", "icon"})
+                    value = self.resolve(value, resource=resource)
             rewritten.append(" " + name + ("=\"" + escape(value, quote=True) + "\"" if value is not None else ""))
         if tag == "iframe":
             rewritten = [attr for attr in rewritten if not attr.startswith(" sandbox")]
@@ -229,7 +238,9 @@ def convert_mhtml_to_html(source_path, output_path=None):
         if part.get("Content-Location"):
             location = urljoin(location, part["Content-Location"])
             references.setdefault(urldefrag(location)[0], part)
-        locations[id(part)] = location
+        # Blink gives captured inline stylesheets synthetic cid: locations.
+        # Their relative URLs still resolve against the containing webpage.
+        locations[id(part)] = root_location if urlsplit(location).scheme == "cid" else location
         if part.get("Content-ID"):
             references["cid:" + part["Content-ID"].strip("<>")] = part
     references.setdefault(urldefrag(root_location)[0], root)
@@ -255,7 +266,7 @@ def convert_mhtml_to_html(source_path, output_path=None):
                 return quote(relative, safe="/") + ("#" + fragment if fragment else "")
             if not resource:
                 return urljoin(base, value)
-            warnings.add("Not captured in archive: " + value)
+            warnings.add("Not captured in archive: " + absolute)
             return "about:blank#missing-archived-resource"
         return resolve
 
@@ -302,6 +313,12 @@ def convert_mhtml_to_html(source_path, output_path=None):
                 (staged_assets / names[id(part)]).write_bytes(render(part, True))
         staged_html = staging / "page.html"
         staged_html.write_bytes(render(root, False))
+        if warnings:
+            (staged_assets / "missing-resources.txt").write_text(
+                "These referenced files were not included in the saved MHTML archive.\n"
+                "No missing files were fetched from the internet.\n\n"
+                + "\n".join(sorted(warnings)) + "\n", encoding="utf-8",
+            )
         try:
             staged_assets.rename(assets)
             published_assets = True

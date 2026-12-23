@@ -59,6 +59,24 @@ unsaved lazy-loaded content, and diagrams requiring JavaScript cannot be
 recreated. Missing resource references produce warnings instead of fetching
 content from the internet.
 
+### Missing Resource Warnings
+
+"Saved with missing resources" means the export succeeded, but referenced
+fonts, icons, or images were not embedded in the source MHTML. Missing fonts
+can change text spacing; missing SVG sprites can remove icons. These warnings
+do not mean the converter deleted the conversation or downloaded replacements.
+
+The popup gives a short summary. The full list is saved as
+`missing-resources.txt` inside the companion assets folder. Multiple icons
+referencing one missing SVG sprite are counted as one missing file. Unused
+preload, preconnect, and script-loading hints are omitted because this is an
+offline, script-free export, not a running copy of the original application.
+
+If something important is missing, open the original webpage, let the relevant
+content finish loading, then save a fresh MHTML and try again with a new output
+name. Whether a browser includes every resource is not guaranteed. This tool
+cannot reconstruct resources that were never saved in the archive.
+
 The converter makes no network requests. Exported HTML blocks scripts, plugin
 objects, forms submitting data, and automatic external resource loads through
 a Content Security Policy. Scripts, inline event handlers, and automatic
