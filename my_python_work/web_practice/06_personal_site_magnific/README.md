@@ -20,7 +20,9 @@ Open `index.html` directly in Edge. No Python server or npm install is needed.
   as the original site. Native submission sends to Formspree, not an email draft.
 - Ecommerized and Abu Dhabi Store appear as clickable logos in the employer strip.
   Their websites open in new tabs.
-- Responsive navigation and layouts. No accounts, analytics, or backend.
+- Mobile dropdown navigation with large tap targets and no header/content jump.
+  Close it with the button, Escape, an outside click or by choosing a link.
+  Responsive layouts. No accounts, analytics, or backend.
 
 This version is local and has not replaced or deployed over the existing site.
 Real message delivery is controlled by the existing Formspree account and has

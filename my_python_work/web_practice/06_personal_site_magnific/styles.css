@@ -152,13 +152,16 @@ body:has(.contact-dialog[open]) { overflow: hidden; }
 @media (max-width: 760px) {
     .container { width: calc(100% - 40px); }
     .hero { min-height: calc(100svh - 70px); }
-    .site-header { min-height: 70px; gap: 12px; flex-wrap: wrap; }
+    .site-header { position: relative; z-index: 2; min-height: 70px; gap: 12px; flex-wrap: nowrap; }
     .brand { min-height: 38px; }
     .brand-initials { flex-basis: 38px; width: 38px; height: 38px; font-size: 22px; }
     .brand-name { height: 38px; padding-inline: 14px; font-size: 12px; }
     .menu-toggle { display: inline-grid; margin-left: auto; }
-    .site-nav { display: none; width: 100%; padding: 4px 0 18px; gap: 22px; }
-    .site-nav.is-open { display: flex; }
+    .site-nav { position: absolute; top: 100%; right: 0; display: none; width: min(300px, 100%); padding: 8px; gap: 0; border: 1px solid #e1e3e6; border-radius: 6px; background: #fff; color: #20252c; box-shadow: 0 12px 32px rgb(0 0 0 / 18%); }
+    .site-nav.is-open { display: grid; }
+    .site-nav a, .site-nav .nav-contact { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 4px; text-align: left; }
+    .site-nav a:hover, .site-nav .nav-contact:hover { background: #f3f4f6; color: #171a1c; }
+    .site-nav .nav-contact { margin-top: 4px; border-top: 1px solid #e5e7eb; border-radius: 0; }
     .hero-content { display: block; padding-block: 40px 24px; }
     .hero-eyebrow { font-size: 11px; margin-bottom: 14px; }
     h1 { font-size: 42px; }

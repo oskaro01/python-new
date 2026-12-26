@@ -9,10 +9,65 @@ from playwright.sync_api import sync_playwright
 SITE = Path(__file__).resolve().parents[1]
 
 
+def check_mobile_menu(page, screenshots, width):
+    toggle = page.locator("#menu-toggle")
+    nav = page.locator("#site-nav")
+    before = page.evaluate("""() => ['.site-header', '.brand', 'h1', '.hero'].map(selector => {
+        const rect = document.querySelector(selector).getBoundingClientRect();
+        return {y: rect.y, height: rect.height};
+    })""")
+    toggle.click()
+    assert toggle.get_attribute("aria-expanded") == "true"
+    assert nav.is_visible()
+    after = page.evaluate("""() => ['.site-header', '.brand', 'h1', '.hero'].map(selector => {
+        const rect = document.querySelector(selector).getBoundingClientRect();
+        return {y: rect.y, height: rect.height};
+    })""")
+    assert before == after, "Opening the menu moved the page"
+    assert toggle.locator("img").get_attribute("src").endswith("x.svg")
+    for item in nav.locator("a, button").all():
+        assert item.bounding_box()["height"] >= 44, "Navigation tap target is too small"
+    bounds = nav.bounding_box()
+    assert bounds["x"] >= 0 and bounds["x"] + bounds["width"] <= width
+    assert page.evaluate("document.documentElement.scrollWidth") <= width
+    page.screenshot(path=str(screenshots / f"menu-{width}.png"))
+    page.keyboard.press("Escape")
+    assert not nav.is_visible()
+    assert toggle.evaluate("el => el === document.activeElement")
+    toggle.click()
+    toggle.click()
+    assert not nav.is_visible(), "Menu button must also close the panel"
+    toggle.click()
+    page.mouse.click(5, 150)
+    assert not nav.is_visible(), "Outside click did not dismiss the menu"
+    toggle.click()
+    page.locator('.site-nav a[href="#expertise"]').click()
+    assert not nav.is_visible(), "Navigation must close after choosing a link"
+    page.evaluate("window.scrollTo(0, 0)")
+    toggle.click()
+    page.locator(".hero-actions a").focus()
+    assert not nav.is_visible(), "Menu should close when keyboard focus leaves it"
+    toggle.click()
+    page.locator(".nav-contact").click()
+    assert page.locator("#contact-dialog").is_visible()
+    assert not nav.is_visible()
+    page.keyboard.press("Escape")
+    assert toggle.evaluate("el => el === document.activeElement"), "Return focus to the visible menu button"
+    toggle.click()
+    height = page.viewport_size["height"]
+    page.set_viewport_size({"width": 1024, "height": height})
+    assert nav.is_visible(), "Desktop navigation must stay visible"
+    page.set_viewport_size({"width": width, "height": height})
+    page.wait_for_function("document.getElementById('menu-toggle').getAttribute('aria-expanded') === 'false'")
+    assert not nav.is_visible(), "Resizing left a stale open menu"
+    assert toggle.locator("img").get_attribute("src").endswith("menu.svg")
+    print(f"PASS: stable mobile menu, dismissal, focus, contact and resize at {width}px", flush=True)
+
+
 def main():
     screenshots = Path(tempfile.mkdtemp(prefix="sabit-magnific-preview-"))
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(channel="msedge", headless=True, timeout=15000)
+        browser = playwright.chromium.launch(channel="msedge", headless=True, timeout=60000)
         try:
             context = browser.new_context(offline=True, reduced_motion="reduce")
             for width, height in ((1440, 900), (390, 844), (375, 667), (1920, 1080)):
@@ -49,10 +104,7 @@ def main():
                     assert link.locator("img").evaluate("img => img.complete && img.naturalWidth > 0"), "Brand logo did not load"
                 page.screenshot(path=str(screenshots / f"home-{width}.png"))
                 if width < 760:
-                    page.locator("#menu-toggle").click()
-                    assert page.locator("#menu-toggle").get_attribute("aria-expanded") == "true"
-                    page.keyboard.press("Escape")
-                    assert page.locator("#menu-toggle").get_attribute("aria-expanded") == "false"
+                    check_mobile_menu(page, screenshots, width)
                 opener = page.locator(".hero-actions [data-open-contact]")
                 opener.click()
                 assert page.locator("#contact-dialog").is_visible()
@@ -98,7 +150,8 @@ def main():
                     page.locator("#about").screenshot(path=str(screenshots / f"about-closed-{width}.png"))
                 page.locator(".more-about summary").click()
                 assert page.locator(".portrait").is_visible()
-                assert page.locator(".portrait").evaluate("img => img.complete && img.naturalWidth > 0")
+                page.locator(".portrait").scroll_into_view_if_needed()
+                page.wait_for_function("document.querySelector('.portrait').complete && document.querySelector('.portrait').naturalWidth > 0")
                 assert page.evaluate("document.documentElement.scrollWidth") <= width
                 if width in (1440, 390):
                     page.locator("#about").screenshot(path=str(screenshots / f"about-open-{width}.png"))
@@ -110,6 +163,13 @@ def main():
                 page.keyboard.press("Enter")
                 assert not page.locator(".portrait").is_visible(), "Disclosure must close with the keyboard"
                 assert not errors, errors
+                page.close()
+            for width, height in ((320, 700), (620, 650)):
+                page = context.new_page()
+                page.set_viewport_size({"width": width, "height": height})
+                page.goto((SITE / "index.html").as_uri(), wait_until="load")
+                page.evaluate("document.fonts.ready")
+                check_mobile_menu(page, screenshots, width)
                 page.close()
             page = context.new_page()
             page.set_viewport_size({"width": 1440, "height": 900})

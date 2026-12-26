@@ -10,7 +10,10 @@
         });
     });
     document.getElementById("close-contact").addEventListener("click", () => dialog.close());
-    dialog.addEventListener("close", () => opener?.focus({ preventScroll: true }));
+    dialog.addEventListener("close", () => {
+        const target = opener?.getClientRects().length ? opener : document.getElementById("menu-toggle");
+        target?.focus({ preventScroll: true });
+    });
     dialog.addEventListener("click", (event) => {
         const bounds = dialog.getBoundingClientRect();
         if (event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right
@@ -19,15 +22,20 @@
 
     const toggle = document.getElementById("menu-toggle");
     const nav = document.getElementById("site-nav");
+    const menuIcon = toggle.querySelector("img");
+    function setMenu(open) {
+        nav.classList.toggle("is-open", open);
+        const label = open ? "Close navigation" : "Open navigation";
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute("aria-label", label);
+        toggle.title = label;
+        menuIcon.src = open ? "assets/x.svg" : "assets/menu.svg";
+    }
     function closeMenu() {
-        nav.classList.remove("is-open");
-        toggle.setAttribute("aria-expanded", "false");
-        toggle.setAttribute("aria-label", "Open navigation");
+        setMenu(false);
     }
     toggle.addEventListener("click", () => {
-        const open = nav.classList.toggle("is-open");
-        toggle.setAttribute("aria-expanded", String(open));
-        toggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+        setMenu(toggle.getAttribute("aria-expanded") !== "true");
     });
     nav.addEventListener("click", (event) => {
         if (event.target.closest("a, button")) closeMenu();
@@ -38,6 +46,13 @@
             toggle.focus();
         }
     });
+    function dismissOutside(event) {
+        if (toggle.getAttribute("aria-expanded") === "true"
+            && !nav.contains(event.target) && !toggle.contains(event.target)) closeMenu();
+    }
+    document.addEventListener("click", dismissOutside);
+    document.addEventListener("focusin", dismissOutside);
+    window.matchMedia("(max-width: 760px)").addEventListener("change", closeMenu);
 
     const expertise = document.getElementById("expertise");
     const list = expertise.querySelector(".expertise-list");
